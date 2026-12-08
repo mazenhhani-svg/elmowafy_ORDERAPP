@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة المخزون والأذونات — واجهة مستقلة</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #0f766e;
+      --secondary-hover: #115e59;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #15803d;
+      --radius: 14px;
+      --shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.14);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --left-pane-width: 56%;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الشريط العلوي */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 11px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .layout-switcher {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .chip-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.15s var(--ease);
+    }
+
+    .chip-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .chip-btn:active { transform: scale(0.96); }
+
+    /* الأزرار */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.55);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #fff;
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-alt); }
+
+    .btn-danger-ghost {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .count-pill {
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .spin {
+      display: inline-block;
+      animation: spinAnim 0.8s linear infinite;
+    }
+
+    @keyframes spinAnim {
+      to { transform: rotate(360deg); }
+    }
+
+    /* لوحة الإعدادات */
+    .settings-panel {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      max-height: 280px;
+      opacity: 1;
+      transition: max-height 0.35s var(--ease), opacity 0.25s var(--ease), padding 0.35s var(--ease);
+      padding: 14px 18px;
+    }
+
+    .settings-panel.collapsed {
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-bottom-width: 0;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .toggle-inline {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .toggle-inline input { width: auto; }
+    .field-actions { gap: 8px; }
+
+    /* تقسيم مساحة العمل */
+    .workspace {
+      flex: 1;
+      display: flex;
+      gap: 0;
+      padding: 14px 18px 22px;
+      min-height: calc(100vh - 70px);
+    }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      animation: fadeUp 0.35s var(--ease) both;
+    }
+
+    .pane-catalog { width: var(--left-pane-width); }
+    .pane-order { flex: 1; }
+
+    .split-resizer {
+      width: 12px;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .split-resizer::after {
+      content: "";
+      width: 4px;
+      height: 44px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+
+    .split-resizer:hover::after {
+      background: var(--primary);
+      transform: scaleY(1.15);
+    }
+
+    .workspace.layout-catalog .pane-catalog { width: 100%; }
+    .workspace.layout-catalog .pane-order,
+    .workspace.layout-catalog .split-resizer { display: none; }
+
+    .workspace.layout-order .pane-order { width: 100%; }
+    .workspace.layout-order .pane-catalog,
+    .workspace.layout-order .split-resizer { display: none; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pane-header h2 { margin: 0; font-size: 1rem; }
+    .muted { color: var(--muted); font-size: 0.78rem; margin: 2px 0 0; }
+
+    .mini-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* الفلاتر والبحث */
+    .filters-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+    }
+
+    .barcode-box { display: flex; gap: 6px; }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+    }
+
+    .search-action-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .searchable-picker {
+      position: relative;
+      width: 100%;
+    }
+
+    .searchable-picker-input {
+      width: 100%;
+    }
+
+    .searchable-picker-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.22);
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .searchable-picker-option {
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: right;
+    }
+
+    .searchable-picker-option:hover,
+    .searchable-picker-option.active {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .searchable-picker-empty {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* شبكة الأصناف */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 62vh;
+      padding-left: 2px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.25);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-code {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .item-name {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .item-cat {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+
+    .stock-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      color: var(--success);
+    }
+
+    .stock-badge.low {
+      background: #fffbeb;
+      color: var(--warning);
+    }
+
+    .stock-badge.zero {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    /* تجهيز الأوردر */
+    .order-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .add-line-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .add-line-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1.2fr 0.8fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .stock-hint {
+      font-size: 0.78rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .order-lines-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      max-height: 36vh;
+    }
+
+    .lines-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .lines-table th,
+    .lines-table td {
+      padding: 9px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lines-table th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.78rem;
+      position: sticky;
+      top: 0;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    /* حالات الأذونات */
+    .status-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-draft { background: #f1f5f9; color: #475569; }
+    .status-pending { background: #fef3c7; color: #b45309; }
+    .status-approved { background: #dcfce7; color: #15803d; }
+    .status-rejected { background: #fee2e2; color: #b91c1c; }
+    .status-cancelled { background: #e2e8f0; color: #334155; }
+
+    /* نافذة تفاصيل الصنف ودرج الأذونات */
+    .modal-backdrop,
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.22s var(--ease);
+    }
+
+    .drawer-backdrop {
+      justify-content: flex-start;
+      padding: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: 0 24px 50px -15px rgba(15, 23, 42, 0.3);
+      overflow: hidden;
+      animation: popIn 0.24s var(--ease);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header,
+    .modal-footer,
+    .drawer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      border-bottom: 0;
+      border-top: 1px solid var(--border);
+      justify-content: flex-end;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+
+    .modal-body h4 { margin: 0; font-size: 0.88rem; }
+
+    .modal-total-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-total-box strong {
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+
+    .icon-close {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      background: var(--surface);
+      box-shadow: 12px 0 40px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      animation: slideInRight 0.26s var(--ease);
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(30px); opacity: 0.5; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-filters {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 8px;
+    }
+
+    .orders-list {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    .order-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .order-card-lines {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .order-card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* إشعارات Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.35);
+      animation: fadeUp 0.22s var(--ease);
+    }
+
+    .toast.success { border-right: 4px solid #22c55e; }
+    .toast.error { border-right: 4px solid #ef4444; }
+    .toast.info { border-right: 4px solid #3b82f6; }
+
+
+    /* زر ماسح الباركود العائم في الجانب الأيمن السفلي */
+    .fab-barcode {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 45;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.36);
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    .fab-barcode:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 18px 36px -8px rgba(37, 99, 235, 0.45);
+    }
+
+    .fab-barcode:active {
+      transform: scale(0.96);
+    }
+
+    .scanner-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 52vh;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scanner-reticle {
+      position: absolute;
+      width: 72%;
+      height: 44%;
+      border: 2px solid rgba(56, 189, 248, 0.9);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
+      pointer-events: none;
+    }
+
+    .scanner-reticle::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 50%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: scanLine 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scanLine {
+      0%, 100% { transform: translateY(-28px); opacity: 0.65; }
+      50% { transform: translateY(28px); opacity: 1; }
+    }
+
+    .scanner-manual-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* تحسين التوافق مع شاشات الكمبيوتر والموبايل */
+    @media (min-width: 901px) {
+      .workspace {
+        align-items: flex-start;
+      }
+      .pane {
+        max-height: calc(100vh - 96px);
+        overflow: hidden;
+      }
+      .items-grid {
+        max-height: none;
+        flex: 1;
+        min-height: 180px;
+      }
+      .order-lines-wrap {
+        flex: 1;
+        min-height: 120px;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .workspace {
+        flex-direction: column;
+        gap: 14px;
+        padding: 10px 12px 84px;
+        min-height: auto;
+      }
+      .pane-catalog,
+      .pane-order {
+        width: 100% !important;
+        padding: 13px;
+      }
+      .split-resizer {
+        display: none;
+      }
+      .search-row,
+      .filter-row,
+      .add-line-grid,
+      .scanner-manual-row {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .items-grid {
+        grid-template-columns: 1fr;
+        max-height: none;
+        overflow-y: visible;
+      }
+      .order-lines-wrap {
+        max-height: 280px;
+      }
+      .order-actions .btn {
+        flex: 1 1 auto;
+      }
+      .fab-barcode {
+        right: 14px;
+        bottom: 14px;
+        padding: 12px 16px;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الشريط العلوي -->
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-badge">WMS</span>
+        <div>
+          <h1 class="brand-title">مخزون وأذونات الحركات</h1>
+          <p class="brand-sub" id="syncStatusText">جاري الاتصال بالخادم...</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="layout-switcher" title="تقسيم مساحة الصفحة">
+          <button type="button" class="chip-btn active" data-layout="split">مزدوج</button>
+          <button type="button" class="chip-btn" data-layout="catalog">المخزون</button>
+          <button type="button" class="chip-btn" data-layout="order">الأوردر</button>
+        </div>
+
+        <button type="button" id="openOrdersDrawerBtn" class="btn btn-ghost">
+          الأذونات <span class="count-pill" id="ordersCountBadge">0</span>
+        </button>
+
+        <button type="button" id="syncBtn" class="btn btn-primary" title="مزامنة البيانات">
+          <span id="syncIcon">↻</span>
+          <span>مزامنة</span>
+        </button>
+
+        <button type="button" id="openSettingsBtn" class="btn btn-ghost" title="ربط رابط Google Apps Script والمستخدم">
+          ⚙ الربط
+        </button>
+      </div>
+    </header>
+
+    <!-- لوحة إعدادات الربط والمستخدم -->
+    <section id="settingsPanel" class="settings-panel collapsed">
+      <div class="settings-grid">
+        <div class="field">
+          <label for="actorSelect">القائم بالحركة (العاملين)</label>
+          <select id="actorSelect"></select>
+        </div>
+        <div class="field">
+          <label for="defaultEntitySearch">الجهة الافتراضية (جهات)</label>
+          <div class="searchable-picker" data-picker="defaultEntity">
+            <input type="text" id="defaultEntitySearch" class="searchable-picker-input" placeholder="ابحث واختر الجهة الافتراضية..." autocomplete="off" />
+            <input type="hidden" id="defaultEntitySelect" />
+            <div class="searchable-picker-menu hidden" id="defaultEntityMenu"></div>
+          </div>
+        </div>
+        <div class="field field-actions">
+          <button type="button" id="saveSettingsBtn" class="btn btn-primary">حفظ ومزامنة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- مساحة العمل -->
+    <main id="workspace" class="workspace layout-split">
+      <!-- لوحة الأصناف والأرصدة -->
+      <section class="pane pane-catalog">
+        <div class="pane-header">
+          <div>
+            <h2>رصيد الأصناف والمخازن</h2>
+            <p class="muted">يُحسب الرصيد لحظيًا في المتصفح من رصيد أول المدة والحركات</p>
+          </div>
+          <span class="mini-stat" id="itemsSummaryStat">0 صنف</span>
+        </div>
+
+        <div class="filters-box">
+          <div class="search-row">
+            <div class="search-action-row">
+              <input type="search" id="searchInput" placeholder="بحث بالاسم، الكود، أو الوصف..." autocomplete="off" />
+              <button type="button" id="runSearchBtn" class="btn btn-primary btn-sm">بحث</button>
+            </div>
+            <div class="barcode-box">
+              <input type="text" id="barcodeInput" placeholder="كود الصنف / باركود..." autocomplete="off" />
+              <button type="button" id="barcodeScanBtn" class="btn btn-secondary btn-sm">مطابقة</button>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div class="searchable-picker" data-picker="category">
+              <input type="text" id="categorySearch" class="searchable-picker-input" placeholder="بحث أو اختيار التصنيف..." autocomplete="off" />
+              <input type="hidden" id="categoryFilter" value="" />
+              <div class="searchable-picker-menu hidden" id="categoryMenu"></div>
+            </div>
+            <div class="searchable-picker" data-picker="warehouse">
+              <input type="text" id="warehouseSearch" class="searchable-picker-input" placeholder="بحث أو اختيار المخزن..." autocomplete="off" />
+              <input type="hidden" id="warehouseFilter" value="" />
+              <div class="searchable-picker-menu hidden" id="warehouseMenu"></div>
+            </div>
+            <button type="button" id="clearFiltersBtn" class="btn btn-ghost btn-sm">إعادة ضبط</button>
+          </div>
+        </div>
+
+        <div id="itemsList" class="items-grid"></div>
+      </section>
+
+      <!-- فاصل سحب للشاشات الكبيرة -->
+      <div id="splitResizer" class="split-resizer" title="اسحب لتعديل عرض اللوحتين"></div>
+
+      <!-- لوحة تجهيز الأوردر -->
+      <section class="pane pane-order">
+        <div class="pane-header">
+          <div>
+            <h2>تجهيز إذن حركة</h2>
+            <p class="muted" id="activeDraftBanner">أوردر جديد جاهز للتجهيز</p>
+          </div>
+          <span class="status-tag status-draft" id="currentOrderStatusTag">مسودة</span>
+        </div>
+
+        <div class="order-meta-grid">
+          <div class="field">
+            <label for="movementTypeSelect">نوع الحركة</label>
+            <select id="movementTypeSelect">
+              <option value="صرف">صرف</option>
+              <option value="مرتجع">مرتجع</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="orderTargetEntitySearch">جهة الحركة</label>
+            <div class="searchable-picker" data-picker="orderTargetEntity">
+              <input type="text" id="orderTargetEntitySearch" class="searchable-picker-input" placeholder="ابحث واختر جهة الحركة..." autocomplete="off" />
+              <input type="hidden" id="orderTargetEntitySelect" />
+              <div class="searchable-picker-menu hidden" id="orderTargetEntityMenu"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="orderCodePreview">كود الإذن</label>
+            <input type="text" id="orderCodePreview" readonly placeholder="يُولَّد تلقائيًا أو يُحمّل من مسودة" />
+          </div>
+        </div>
+
+        <div class="add-line-card">
+          <div class="add-line-grid">
+            <div class="field">
+              <label for="lineItemSearch">الصنف</label>
+              <div class="searchable-picker" data-picker="lineItem">
+                <input type="text" id="lineItemSearch" class="searchable-picker-input" placeholder="ابحث واختر الصنف..." autocomplete="off" />
+                <input type="hidden" id="lineItemSelect" />
+                <div class="searchable-picker-menu hidden" id="lineItemMenu"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lineWarehouseSearch">المخزن</label>
+              <div class="searchable-picker" data-picker="lineWarehouse">
+                <input type="text" id="lineWarehouseSearch" class="searchable-picker-input" placeholder="ابحث واختر المخزن..." autocomplete="off" />
+                <input type="hidden" id="lineWarehouseSelect" />
+                <div class="searchable-picker-menu hidden" id="lineWarehouseMenu"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lineQtyInput">الكمية</label>
+              <input type="number" id="lineQtyInput" min="0.01" step="any" value="1" />
+            </div>
+            <div class="field">
+              <button type="button" id="addLineBtn" class="btn btn-secondary">+ إضافة</button>
+            </div>
+          </div>
+          <div class="stock-hint" id="selectedLineStockHint">اختر صنفًا ومخزنًا لمعرفة الرصيد المتاح</div>
+        </div>
+
+        <div class="order-lines-wrap">
+          <table class="lines-table">
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                <th>المخزن</th>
+                <th>الكمية</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="orderLinesBody">
+              <tr class="empty-row">
+                <td colspan="4">لم تُضف أصناف إلى الإذن بعد.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="order-actions">
+          <button type="button" id="saveDraftBtn" class="btn btn-secondary">حفظ كمسودة</button>
+          <button type="button" id="submitOrderBtn" class="btn btn-primary">إرسال (قيد المراجعة)</button>
+          <button type="button" id="newOrderBtn" class="btn btn-ghost">إذن جديد</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة تفاصيل الصنف وتوزيع المخازن -->
+  <div id="itemModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalItemName" style="margin:0;font-size:1rem;">اسم الصنف</h3>
+          <p class="muted" id="modalItemMeta">الكود • التصنيف</p>
+        </div>
+        <button type="button" id="closeItemModalBtn" class="icon-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-total-box">
+          <span>الإجمالي الفعلي المحسوب</span>
+          <strong id="modalTotalStock">0</strong>
+        </div>
+        <h4>توزيع الرصيد على المخازن</h4>
+        <div id="modalWarehouseBreakdown" class="breakdown-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modalQuickAddBtn" class="btn btn-primary">إضافة للأوردر الحالي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- درج الأذونات والحالات الخمس -->
+  <div id="ordersDrawerBackdrop" class="drawer-backdrop hidden">
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3 style="margin:0;font-size:1rem;">الأذونات والمسودات</h3>
+          <p class="muted">حالة الطلب مرجعية ولا تؤثر على حساب الرصيد</p>
+        </div>
+        <button type="button" id="closeOrdersDrawerBtn" class="icon-close">✕</button>
+      </div>
+
+      <div class="drawer-filters">
+        <div class="searchable-picker" data-picker="drawerStatus">
+          <input type="text" id="drawerStatusSearch" class="searchable-picker-input" placeholder="بحث أو اختيار الحالة..." autocomplete="off" />
+          <input type="hidden" id="drawerStatusFilter" value="" />
+          <div class="searchable-picker-menu hidden" id="drawerStatusMenu"></div>
+        </div>
+        <input type="search" id="drawerSearchInput" placeholder="بحث بكود الإذن أو الصنف..." />
+      </div>
+
+      <div id="ordersListContainer" class="orders-list"></div>
+    </aside>
+  </div>
+
+    <!-- زر ماسح الباركود العائم -->
+  <button type="button" id="floatingBarcodeFab" class="fab-barcode" title="فتح ماسح الباركود بالكاميرا أو إدخال الكود">
+    <span>📷</span>
+    <span>مسح باركود</span>
+  </button>
+
+  <!-- نافذة ماسح الباركود -->
+  <div id="barcodeScannerBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scannerModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="scannerModalTitle" style="margin:0;font-size:1rem;">ماسح الباركود والأكواد</h3>
+          <p class="muted" id="scannerStatusText">وجّه الكاميرا نحو الباركود أو أدخل الكود يدويًا</p>
+        </div>
+        <button type="button" id="closeBarcodeScannerBtn" class="icon-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="scanner-stage">
+          <video id="barcodeVideo" class="scanner-video" autoplay playsinline muted></video>
+          <div class="scanner-reticle"></div>
+        </div>
+        <div class="scanner-manual-row">
+          <input type="text" id="scannerManualInput" placeholder="أدخل كود الصنف أو الباركود هنا..." autocomplete="off" />
+          <button type="button" id="scannerConfirmCodeBtn" class="btn btn-primary btn-sm">مطابقة الكود</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="scannerCancelBtn" class="btn btn-ghost btn-sm">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        SETTINGS: 'wms_standalone_settings_v1',
+        CACHE: 'wms_standalone_cache_v1'
+      };
+
+      const STATUSES = ['مسودة', 'قيد المراجعة', 'تمت الموافقة', 'مرفوض', 'ملغي'];
+
+      const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzR0wdnDPe5cDKV7C1ooVSteNBVqMj2dIyKC-sEWusiMMq7fx9ddFZLCqIn1joqzn7hNg/exec';
+
+      const EMPTY_DATA = {
+        items: [],
+        entities: [],
+        employees: [],
+        openingStock: [],
+        inbound: [],
+        outbound: [],
+        transfers: [],
+        returns: [],
+        orders: []
+      };
+
+      const state = {
+        settings: {
+          apiUrl: DEFAULT_API_URL,
+          actorCode: '',
+          defaultEntity: ''
+        },
+        data: structuredClone(EMPTY_DATA),
+        draft: {
+          orderCode: '',
+          movementType: 'صرف',
+          targetEntity: '',
+          status: 'مسودة',
+          lines: []
+        },
+        appliedSearchQuery: '',
+        modalItemCode: null
+      };
+
+      const pickerRegistry = new Map();
+
+      const $ = (id) => document.getElementById(id);
+
+      function norm(val) {
+        if (val === null || val === undefined) return '';
+        return String(val).replace(/^'/, '').trim();
+      }
+
+      function num(val) {
+        const n = Number(val);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function isExcludedEntity(code, name = '') {
+        const c = norm(code).toUpperCase();
+        const n = String(name || '').trim();
+        if (c === 'INV013' || c === 'INV014') return true;
+        if (n.includes('مورد معتمد') || n.includes('عميل نقدي')) return true;
+        return false;
+      }
+
+      function getFilteredEntities() {
+        return (state.data.entities || []).filter(e => {
+          const code = norm(e['كود الجهة']);
+          const name = String(e['اسم الجهة'] || '').trim();
+          return Boolean(code) && !isExcludedEntity(code, name);
+        });
+      }
+
+      function showToast(message, type = 'info') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        $('toastContainer').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function setSyncStatus(text, loading = false) {
+        $('syncStatusText').textContent = text;
+        $('syncIcon').classList.toggle('spin', loading);
+        $('syncBtn').disabled = loading;
+      }
+
+      function loadSettingsAndCache() {
+        try {
+          const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null');
+          if (savedSettings) {
+            state.settings = {
+              ...state.settings,
+              ...savedSettings,
+              apiUrl: DEFAULT_API_URL
+            };
+          }
+          const savedCache = JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE) || 'null');
+          if (savedCache && savedCache.data) {
+            state.data = { ...structuredClone(EMPTY_DATA), ...savedCache.data };
+          }
+        } catch (e) {
+          console.warn('تعذر قراءة التخزين المحلي:', e);
+        }
+
+        state.settings.apiUrl = DEFAULT_API_URL;
+        if (isExcludedEntity(state.settings.defaultEntity)) {
+          state.settings.defaultEntity = '';
+        }
+        state.draft.targetEntity = state.settings.defaultEntity || '';
+      }
+
+      function persistSettings() {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      }
+
+      function persistCache() {
+        localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          data: state.data
+        }));
+      }
+
+      async function apiGet(action, params = {}) {
+        const apiUrl = (state.settings.apiUrl || '').trim();
+        if (!apiUrl) throw new Error('يرجى إدخال رابط Google Apps Script في إعدادات الربط.');
+        const url = new URL(apiUrl);
+        url.searchParams.set('action', action);
+        Object.entries(params).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+        });
+        const res = await fetch(url.toString(), { method: 'GET' });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'فشل طلب القراءة من الخادم');
+        return json;
+      }
+
+      async function apiPost(payload) {
+        const apiUrl = (state.settings.apiUrl || '').trim();
+        if (!apiUrl) throw new Error('يرجى إدخال رابط Google Apps Script في إعدادات الربط.');
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'فشل طلب الحفظ على الخادم');
+        return json;
+      }
+
+      async function syncAllData(showMessage = true) {
+        const hasUrl = Boolean(state.settings.apiUrl && state.settings.apiUrl.trim());
+        if (!hasUrl) {
+          setSyncStatus('لم يتم تحديد رابط Google Apps Script');
+          $('settingsPanel').classList.remove('collapsed');
+          if (showMessage) showToast('يرجى إدخال رابط Web App الخاص بـ Google Apps Script', 'error');
+          return;
+        }
+
+        try {
+          setSyncStatus('جاري المزامنة الحية مع Google Sheets...', true);
+          const res = await apiGet('BOOTSTRAP');
+          state.data = {
+            items: res.data.items || [],
+            entities: res.data.entities || [],
+            employees: res.data.employees || [],
+            openingStock: res.data.openingStock || [],
+            inbound: res.data.inbound || [],
+            outbound: res.data.outbound || [],
+            transfers: res.data.transfers || [],
+            returns: res.data.returns || [],
+            orders: res.data.orders || []
+          };
+
+          const validEntities = getFilteredEntities();
+
+          if (!state.settings.actorCode && state.data.employees.length) {
+            const firstEmp = state.data.employees.find(e => norm(e['ID']));
+            if (firstEmp) state.settings.actorCode = norm(firstEmp['ID']);
+          }
+          if ((!state.settings.defaultEntity || isExcludedEntity(state.settings.defaultEntity)) && validEntities.length) {
+            const firstEnt = validEntities.find(e => norm(e['كود الجهة']));
+            if (firstEnt) state.settings.defaultEntity = norm(firstEnt['كود الجهة']);
+          }
+          if (!state.draft.orderCode && (!state.draft.targetEntity || isExcludedEntity(state.draft.targetEntity)) && state.settings.defaultEntity) {
+            state.draft.targetEntity = state.settings.defaultEntity;
+          }
+
+          persistSettings();
+          persistCache();
+          populateSelects();
+          renderAll();
+          setSyncStatus('متصل ومحدّث: ' + new Date().toLocaleTimeString('ar-EG'));
+          if (showMessage) showToast('تمت مزامنة البيانات الحية بنجاح', 'success');
+        } catch (err) {
+          setSyncStatus('تعذر الاتصال بالخادم — عرض آخر نسخة مخزنة');
+          populateSelects();
+          renderAll();
+          if (showMessage) showToast(err.message || 'خطأ في المزامنة مع Google Sheets', 'error');
+        }
+      }
+
+      function computeStockMatrix() {
+        const matrix = {};
+
+        const addQty = (itemCode, whCode, delta) => {
+          const iCode = norm(itemCode);
+          const wCode = norm(whCode);
+          if (!iCode || !wCode) return;
+          if (!matrix[iCode]) matrix[iCode] = {};
+          matrix[iCode][wCode] = (matrix[iCode][wCode] || 0) + num(delta);
+        };
+
+        (state.data.openingStock || []).forEach(r => {
+          addQty(r['كود الصنف'], r['كود المخزن'], r['رصيد أول المدة']);
+        });
+
+        (state.data.inbound || []).forEach(r => {
+          addQty(r['كود الصنف'], r['كود المخزن'], r['الكمية']);
+        });
+
+        (state.data.outbound || []).forEach(r => {
+          addQty(r['كود الصنف'], r['كود المخزن'], -num(r['الكمية']));
+        });
+
+        (state.data.returns || []).forEach(r => {
+          addQty(r['كود الصنف'], r['كود المخزن'], r['الكمية']);
+        });
+
+        (state.data.transfers || []).forEach(r => {
+          const qty = num(r['الكمية']);
+          addQty(r['كود الصنف'], r['كود المخزن'], -qty);
+          addQty(r['كود الصنف'], r['تحويل إلي مخزن'], qty);
+        });
+
+        return matrix;
+      }
+
+      function getItemStockInfo(itemCode, matrix) {
+        const code = norm(itemCode);
+        const byWh = matrix[code] || {};
+        let total = 0;
+        Object.values(byWh).forEach(v => { total += num(v); });
+        return { byWh, total };
+      }
+
+      function getWarehouses() {
+        const list = [];
+        const seen = new Set();
+        const excludedCodes = new Set();
+
+        (state.data.entities || []).forEach(e => {
+          const code = norm(e['كود الجهة']);
+          const name = String(e['اسم الجهة'] || '').trim();
+          if (code && isExcludedEntity(code, name)) {
+            excludedCodes.add(code);
+          }
+        });
+
+        getFilteredEntities().forEach(e => {
+          const code = norm(e['كود الجهة']);
+          const name = String(e['اسم الجهة'] || '').trim();
+          if (code && !seen.has(code) && (code.startsWith('IN') || name.includes('مخزن') || name.includes('فرع'))) {
+            seen.add(code);
+            list.push({ code, name: name || code });
+          }
+        });
+
+        (state.data.openingStock || []).forEach(r => {
+          const code = norm(r['كود المخزن']);
+          if (code && !seen.has(code) && !excludedCodes.has(code)) {
+            seen.add(code);
+            list.push({ code, name: code });
+          }
+        });
+
+        return list;
+      }
+
+      function setupSearchablePicker(config) {
+        const {
+          name,
+          inputId,
+          hiddenId,
+          menuId,
+          onSelect,
+          onFilterTextChange
+        } = config;
+
+        const inputEl = $(inputId);
+        const hiddenEl = $(hiddenId);
+        const menuEl = $(menuId);
+
+        const record = {
+          name,
+          inputEl,
+          hiddenEl,
+          menuEl,
+          options: [],
+          onSelect,
+          onFilterTextChange,
+          renderMenu(filterText = '') {
+            const q = String(filterText || '').trim().toLowerCase();
+            const matches = q
+              ? this.options.filter(o =>
+                  o.label.toLowerCase().includes(q) ||
+                  String(o.value || '').toLowerCase().includes(q)
+                )
+              : this.options;
+
+            this.menuEl.innerHTML = '';
+            if (!matches.length) {
+              this.menuEl.innerHTML = '<div class="searchable-picker-empty">لا توجد نتائج مطابقة</div>';
+              return;
+            }
+
+            matches.forEach(opt => {
+              const div = document.createElement('div');
+              div.className = 'searchable-picker-option' + (opt.value === this.hiddenEl.value ? ' active' : '');
+              div.textContent = opt.label;
+              div.dataset.val = opt.value;
+              div.addEventListener('mousedown', (ev) => {
+                ev.preventDefault();
+                this.hiddenEl.value = opt.value;
+                this.inputEl.value = opt.value === '' ? '' : opt.label;
+                this.menuEl.classList.add('hidden');
+                if (typeof this.onSelect === 'function') {
+                  this.onSelect(opt.value, opt.label);
+                }
+              });
+              this.menuEl.appendChild(div);
+            });
+          },
+          setOptions(newOptions, desiredValue) {
+            this.options = newOptions;
+            const found = newOptions.find(o => o.value === desiredValue) || newOptions[0] || { value: '', label: '' };
+            this.hiddenEl.value = found.value;
+            this.inputEl.value = found.value === '' ? '' : found.label;
+          },
+          setValue(val) {
+            const found = this.options.find(o => o.value === val);
+            if (found) {
+              this.hiddenEl.value = found.value;
+              this.inputEl.value = found.value === '' ? '' : found.label;
+            }
+          }
+        };
+
+        inputEl.addEventListener('focus', () => {
+          pickerRegistry.forEach(p => {
+            if (p !== record) p.menuEl.classList.add('hidden');
+          });
+          record.renderMenu('');
+          record.menuEl.classList.remove('hidden');
+        });
+
+        inputEl.addEventListener('input', () => {
+          record.renderMenu(inputEl.value);
+          record.menuEl.classList.remove('hidden');
+          if (typeof record.onFilterTextChange === 'function') {
+            record.onFilterTextChange(inputEl.value);
+          }
+        });
+
+        inputEl.addEventListener('blur', () => {
+          setTimeout(() => {
+            record.menuEl.classList.add('hidden');
+            const currentVal = record.hiddenEl.value;
+            const matchedOpt = record.options.find(o => o.value === currentVal);
+            if (!inputEl.value.trim()) {
+              if (record.options.some(o => o.value === '')) {
+                record.hiddenEl.value = '';
+                inputEl.value = '';
+                if (typeof record.onSelect === 'function') record.onSelect('', '');
+              } else if (matchedOpt) {
+                inputEl.value = matchedOpt.label;
+              }
+            } else if (matchedOpt && inputEl.value !== matchedOpt.label && !record.onFilterTextChange) {
+              inputEl.value = matchedOpt.label;
+            }
+          }, 140);
+        });
+
+        pickerRegistry.set(name, record);
+        return record;
+      }
+
+      function initSearchablePickers() {
+        setupSearchablePicker({
+          name: 'defaultEntity',
+          inputId: 'defaultEntitySearch',
+          hiddenId: 'defaultEntitySelect',
+          menuId: 'defaultEntityMenu',
+          onSelect: (val) => {
+            state.settings.defaultEntity = val;
+          }
+        });
+
+        setupSearchablePicker({
+          name: 'orderTargetEntity',
+          inputId: 'orderTargetEntitySearch',
+          hiddenId: 'orderTargetEntitySelect',
+          menuId: 'orderTargetEntityMenu',
+          onSelect: (val) => {
+            state.draft.targetEntity = val;
+          }
+        });
+
+        setupSearchablePicker({
+          name: 'category',
+          inputId: 'categorySearch',
+          hiddenId: 'categoryFilter',
+          menuId: 'categoryMenu',
+          onSelect: () => {
+            renderCatalog();
+          },
+          onFilterTextChange: (txt) => {
+            if (!txt.trim() && $('categoryFilter').value !== '') {
+              $('categoryFilter').value = '';
+              renderCatalog();
+            }
+          }
+        });
+
+        setupSearchablePicker({
+          name: 'warehouse',
+          inputId: 'warehouseSearch',
+          hiddenId: 'warehouseFilter',
+          menuId: 'warehouseMenu',
+          onSelect: () => {
+            renderCatalog();
+          },
+          onFilterTextChange: (txt) => {
+            if (!txt.trim() && $('warehouseFilter').value !== '') {
+              $('warehouseFilter').value = '';
+              renderCatalog();
+            }
+          }
+        });
+
+        setupSearchablePicker({
+          name: 'lineItem',
+          inputId: 'lineItemSearch',
+          hiddenId: 'lineItemSelect',
+          menuId: 'lineItemMenu',
+          onSelect: () => {
+            updateLineStockHint();
+          }
+        });
+
+        setupSearchablePicker({
+          name: 'lineWarehouse',
+          inputId: 'lineWarehouseSearch',
+          hiddenId: 'lineWarehouseSelect',
+          menuId: 'lineWarehouseMenu',
+          onSelect: () => {
+            updateLineStockHint();
+          }
+        });
+
+        setupSearchablePicker({
+          name: 'drawerStatus',
+          inputId: 'drawerStatusSearch',
+          hiddenId: 'drawerStatusFilter',
+          menuId: 'drawerStatusMenu',
+          onSelect: () => {
+            renderOrdersDrawer();
+          },
+          onFilterTextChange: (txt) => {
+            if (!txt.trim() && $('drawerStatusFilter').value !== '') {
+              $('drawerStatusFilter').value = '';
+              renderOrdersDrawer();
+            }
+          }
+        });
+      }
+
+      function populateSelects() {
+        // العاملين
+        const actorSel = $('actorSelect');
+        actorSel.innerHTML = '';
+        (state.data.employees || []).forEach(emp => {
+          const id = norm(emp['ID']);
+          if (!id) return;
+          const name = `${emp['first name'] || ''} ${emp['last name'] || ''}`.trim() || id;
+          const role = emp['title'] ? ` (${emp['title']})` : '';
+          actorSel.appendChild(new Option(`${name}${role} — ${id}`, id));
+        });
+        if (state.settings.actorCode && [...actorSel.options].some(o => o.value === state.settings.actorCode)) {
+          actorSel.value = state.settings.actorCode;
+        } else if (actorSel.options.length) {
+          state.settings.actorCode = actorSel.options[0].value;
+        }
+
+        // الجهات (باستثناء مورد معتمد INV013 وعميل نقدي INV014)
+        const validEntities = getFilteredEntities();
+        const entityOptions = validEntities.map(ent => {
+          const code = norm(ent['كود الجهة']);
+          return {
+            value: code,
+            label: `${ent['اسم الجهة'] || code} (${code})`
+          };
+        });
+
+        const defPicker = pickerRegistry.get('defaultEntity');
+        if (defPicker) {
+          const desiredDef = (!isExcludedEntity(state.settings.defaultEntity) && state.settings.defaultEntity)
+            ? state.settings.defaultEntity
+            : (entityOptions[0]?.value || '');
+          defPicker.setOptions(entityOptions, desiredDef);
+          state.settings.defaultEntity = $('defaultEntitySelect').value;
+        }
+
+        const ordEntPicker = pickerRegistry.get('orderTargetEntity');
+        if (ordEntPicker) {
+          const desiredOrdEnt = (!isExcludedEntity(state.draft.targetEntity) && state.draft.targetEntity)
+            ? state.draft.targetEntity
+            : (state.settings.defaultEntity || entityOptions[0]?.value || '');
+          ordEntPicker.setOptions(entityOptions, desiredOrdEnt);
+          state.draft.targetEntity = $('orderTargetEntitySelect').value;
+        }
+
+        // التصنيفات
+        const cats = [...new Set((state.data.items || []).map(i => String(i['التصنيف'] || '').trim()).filter(Boolean))];
+        const catOptions = [
+          { value: '', label: 'كل التصنيفات' },
+          ...cats.map(c => ({ value: c, label: c }))
+        ];
+        const catPicker = pickerRegistry.get('category');
+        if (catPicker) {
+          catPicker.setOptions(catOptions, $('categoryFilter').value || '');
+        }
+
+        // المخازن
+        const warehouses = getWarehouses();
+        const whFilterOptions = [
+          { value: '', label: 'كل المخازن (إجمالي)' },
+          ...warehouses.map(w => ({ value: w.code, label: `${w.name} (${w.code})` }))
+        ];
+        const whFilterPicker = pickerRegistry.get('warehouse');
+        if (whFilterPicker) {
+          whFilterPicker.setOptions(whFilterOptions, $('warehouseFilter').value || '');
+        }
+
+        const lineWhOptions = warehouses.map(w => ({ value: w.code, label: `${w.name} (${w.code})` }));
+        const lineWhPicker = pickerRegistry.get('lineWarehouse');
+        if (lineWhPicker) {
+          lineWhPicker.setOptions(lineWhOptions, $('lineWarehouseSelect').value || (lineWhOptions[0]?.value || ''));
+        }
+
+        // الأصناف
+        const itemOptions = (state.data.items || [])
+          .filter(item => Boolean(norm(item['كود الصنف'])))
+          .map(item => {
+            const code = norm(item['كود الصنف']);
+            return { value: code, label: `${item['اسم الصنف'] || code} (${code})` };
+          });
+        const lineItemPicker = pickerRegistry.get('lineItem');
+        if (lineItemPicker) {
+          lineItemPicker.setOptions(itemOptions, $('lineItemSelect').value || (itemOptions[0]?.value || ''));
+        }
+
+        // حالات الأذونات في الدرج
+        const statusOptions = [
+          { value: '', label: 'كل الحالات (5)' },
+          ...STATUSES.map(st => ({ value: st, label: st }))
+        ];
+        const statusPicker = pickerRegistry.get('drawerStatus');
+        if (statusPicker) {
+          statusPicker.setOptions(statusOptions, $('drawerStatusFilter').value || '');
+        }
+
+        updateLineStockHint();
+      }
+
+      function updateLineStockHint() {
+        const matrix = computeStockMatrix();
+        const itemCode = norm($('lineItemSelect').value);
+        const whCode = norm($('lineWarehouseSelect').value);
+        if (!itemCode || !whCode) {
+          $('selectedLineStockHint').textContent = 'اختر صنفًا ومخزنًا لمعرفة الرصيد المتاح';
+          return;
+        }
+        const info = getItemStockInfo(itemCode, matrix);
+        const whStock = num(info.byWh[whCode]);
+        $('selectedLineStockHint').textContent =
+          `الرصيد في المخزن المحدد: ${whStock} | الإجمالي في كل المخازن: ${info.total}`;
+      }
+
+      function renderCatalog() {
+        const matrix = computeStockMatrix();
+        const q = String(state.appliedSearchQuery || '').trim().toLowerCase();
+        const cat = String($('categoryFilter').value || '').trim();
+        const wh = norm($('warehouseFilter').value);
+        const isInitialUnfilteredView = !q && !cat && !wh;
+
+        const matchedItems = (state.data.items || [])
+          .filter(item => {
+            const code = norm(item['كود الصنف']).toLowerCase();
+            const name = String(item['اسم الصنف'] || '').toLowerCase();
+            const desc = String(item['وصف الصنف'] || '').toLowerCase();
+            const itemCat = String(item['التصنيف'] || '').trim();
+
+            if (cat && itemCat !== cat) return false;
+            if (q && !code.includes(q) && !name.includes(q) && !desc.includes(q)) return false;
+            return true;
+          })
+          .map(item => {
+            const code = norm(item['كود الصنف']);
+            const info = getItemStockInfo(code, matrix);
+            const whQty = wh ? num(info.byWh[wh]) : info.total;
+            return { item, code, info, whQty, displayQty: whQty };
+          })
+          .filter(entry => {
+            if (!wh) return true;
+            const hasWhEntry = Object.prototype.hasOwnProperty.call(entry.info.byWh, wh);
+            return hasWhEntry && entry.whQty > 0;
+          });
+
+        const visibleItems = isInitialUnfilteredView
+          ? [...matchedItems].sort((a, b) => b.displayQty - a.displayQty).slice(0, 5)
+          : matchedItems;
+
+        $('itemsSummaryStat').textContent = isInitialUnfilteredView
+          ? `عرض ${visibleItems.length} من ${matchedItems.length} صنف (الأعلى رصيدًا)`
+          : `عرض ${visibleItems.length} من ${matchedItems.length} صنف`;
+
+        const container = $('itemsList');
+        container.innerHTML = '';
+
+        if (!visibleItems.length) {
+          container.innerHTML = '<p class="muted">لا توجد أصناف معروضة حاليًا. تأكد من المزامنة أو اضغط على زر بحث.</p>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        visibleItems.forEach(({ item, code, displayQty }) => {
+          const minOrder = num(item['حد الطلب']);
+
+          let badgeClass = 'stock-badge';
+          if (displayQty <= 0) badgeClass += ' zero';
+          else if (minOrder > 0 && displayQty <= minOrder) badgeClass += ' low';
+
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML = `
+            <div>
+              <div class="item-top">
+                <span class="item-code">#${code}</span>
+                <span class="item-cat">${item['التصنيف'] || 'عام'}</span>
+              </div>
+              <p class="item-name">${item['اسم الصنف'] || code}</p>
+              <div class="item-cat">${item['وصف الصنف'] || item['وحدة القياس'] || ''}</div>
+            </div>
+            <div class="item-bottom">
+              <span class="${badgeClass}">${wh ? 'بالمخزن' : 'الإجمالي'}: ${displayQty}</span>
+              <button type="button" class="btn btn-ghost btn-sm quick-pick-btn">+ أضف</button>
+            </div>
+          `;
+
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.quick-pick-btn')) {
+              e.stopPropagation();
+              pickerRegistry.get('lineItem')?.setValue(code);
+              if (wh) pickerRegistry.get('lineWarehouse')?.setValue(wh);
+              updateLineStockHint();
+              addCurrentLineToDraft();
+              return;
+            }
+            openItemModal(code);
+          });
+
+          frag.appendChild(card);
+        });
+
+        container.appendChild(frag);
+      }
+
+      function openItemModal(itemCode) {
+        const code = norm(itemCode);
+        const item = (state.data.items || []).find(i => norm(i['كود الصنف']) === code);
+        if (!item) return;
+
+        state.modalItemCode = code;
+        const matrix = computeStockMatrix();
+        const info = getItemStockInfo(code, matrix);
+        const warehouses = getWarehouses();
+
+        $('modalItemName').textContent = item['اسم الصنف'] || code;
+        $('modalItemMeta').textContent = `كود: ${code} • التصنيف: ${item['التصنيف'] || '-'} • الوحدة: ${item['وحدة القياس'] || '-'}`;
+        $('modalTotalStock').textContent = info.total;
+
+        const listEl = $('modalWarehouseBreakdown');
+        listEl.innerHTML = '';
+
+        warehouses.forEach(w => {
+          const qty = num(info.byWh[w.code]);
+          const row = document.createElement('div');
+          row.className = 'breakdown-row';
+          row.innerHTML = `
+            <div>
+              <strong>${w.name}</strong>
+              <div class="muted">${w.code}</div>
+            </div>
+            <strong>${qty}</strong>
+          `;
+          listEl.appendChild(row);
+        });
+
+        $('itemModalBackdrop').classList.remove('hidden');
+      }
+
+      function closeItemModal() {
+        $('itemModalBackdrop').classList.add('hidden');
+        state.modalItemCode = null;
+      }
+
+      function getStatusBadgeClass(status) {
+        switch (status) {
+          case 'تمت الموافقة': return 'status-tag status-approved';
+          case 'قيد المراجعة': return 'status-tag status-pending';
+          case 'مرفوض': return 'status-tag status-rejected';
+          case 'ملغي': return 'status-tag status-cancelled';
+          default: return 'status-tag status-draft';
+        }
+      }
+
+      function renderDraftUI() {
+        $('movementTypeSelect').value = state.draft.movementType || 'صرف';
+        if (state.draft.targetEntity && !isExcludedEntity(state.draft.targetEntity)) {
+          pickerRegistry.get('orderTargetEntity')?.setValue(state.draft.targetEntity);
+        }
+        $('orderCodePreview').value = state.draft.orderCode || 'يُولَّد تلقائيًا عند الحفظ';
+        $('currentOrderStatusTag').textContent = state.draft.status || 'مسودة';
+        $('currentOrderStatusTag').className = getStatusBadgeClass(state.draft.status || 'مسودة');
+        $('activeDraftBanner').textContent = state.draft.orderCode
+          ? `تعديل إذن قائم: ${state.draft.orderCode}`
+          : 'أوردر جديد جاهز للتجهيز (الحالة الافتراضية: مسودة)';
+
+        const tbody = $('orderLinesBody');
+        tbody.innerHTML = '';
+
+        if (!state.draft.lines.length) {
+          tbody.innerHTML = '<tr class="empty-row"><td colspan="4">لم تُضف أصناف إلى الإذن بعد.</td></tr>';
+          return;
+        }
+
+        const itemMap = new Map((state.data.items || []).map(i => [norm(i['كود الصنف']), i['اسم الصنف']]));
+        const whMap = new Map(getWarehouses().map(w => [w.code, w.name]));
+
+        state.draft.lines.forEach((line, idx) => {
+          const tr = document.createElement('tr');
+          const itemName = itemMap.get(line.itemCode) || line.itemCode;
+          const whName = whMap.get(line.warehouseCode) || line.warehouseCode;
+          tr.innerHTML = `
+            <td><strong>${itemName}</strong> <span class="muted">(${line.itemCode})</span></td>
+            <td>${whName} <span class="muted">(${line.warehouseCode})</span></td>
+            <td><strong>${line.quantity}</strong></td>
+            <td>
+              <button type="button" class="btn btn-danger-ghost btn-sm" data-remove-idx="${idx}">حذف</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function addCurrentLineToDraft() {
+        const itemCode = norm($('lineItemSelect').value);
+        const warehouseCode = norm($('lineWarehouseSelect').value);
+        const quantity = num($('lineQtyInput').value);
+
+        if (!itemCode || !warehouseCode || quantity <= 0) {
+          showToast('يرجى اختيار الصنف والمخزن وإدخال كمية أكبر من صفر', 'error');
+          return;
+        }
+
+        const existing = state.draft.lines.find(
+          l => l.itemCode === itemCode && l.warehouseCode === warehouseCode
+        );
+        if (existing) {
+          existing.quantity = num(existing.quantity) + quantity;
+        } else {
+          state.draft.lines.push({ itemCode, warehouseCode, quantity });
+        }
+
+        renderDraftUI();
+        showToast('تمت إضافة البند إلى الأوردر', 'success');
+      }
+
+      function groupOrders(rows) {
+        const groups = new Map();
+        const entityNameMap = new Map(
+          (state.data.entities || []).map(e => [norm(e['كود الجهة']), String(e['اسم الجهة'] || '').trim()])
+        );
+
+        (rows || []).forEach(r => {
+          const code = norm(r['كود الأذن']);
+          if (!code) return;
+          const targetEnt = norm(r['جهة الحركة']);
+          const targetEntName = entityNameMap.get(targetEnt) || '';
+          if (isExcludedEntity(targetEnt, targetEntName)) return;
+
+          if (!groups.has(code)) {
+            groups.set(code, {
+              orderCode: code,
+              movementType: r['نوع الحركة'] || 'صرف',
+              timestamp: r['Timestamp'] || '',
+              actorCode: norm(r['القائم بالحركة']),
+              targetEntity: targetEnt,
+              status: String(r['الحالة'] || 'مسودة').trim(),
+              lines: []
+            });
+          }
+          groups.get(code).lines.push({
+            itemCode: norm(r['كود الصنف']),
+            warehouseCode: norm(r['كود المخزن']),
+            quantity: num(r['الكمية'])
+          });
+        });
+        return [...groups.values()].reverse();
+      }
+
+      function renderOrdersDrawer() {
+        const grouped = groupOrders(state.data.orders || []);
+        $('ordersCountBadge').textContent = grouped.length;
+
+        const statusFilter = String($('drawerStatusFilter').value || '').trim();
+        const searchQ = String($('drawerSearchInput').value || '').trim().toLowerCase();
+
+        const filtered = grouped.filter(ord => {
+          if (statusFilter && ord.status !== statusFilter) return false;
+          if (searchQ) {
+            const matchCode = ord.orderCode.toLowerCase().includes(searchQ);
+            const matchLine = ord.lines.some(l => l.itemCode.toLowerCase().includes(searchQ));
+            if (!matchCode && !matchLine) return false;
+          }
+          return true;
+        });
+
+        const container = $('ordersListContainer');
+        container.innerHTML = '';
+
+        if (!filtered.length) {
+          container.innerHTML = '<p class="muted">لا توجد أذونات مطابقة.</p>';
+          return;
+        }
+
+        const itemMap = new Map((state.data.items || []).map(i => [norm(i['كود الصنف']), i['اسم الصنف']]));
+
+        filtered.forEach(ord => {
+          const card = document.createElement('div');
+          card.className = 'order-card';
+
+          const linesHtml = ord.lines.map(l => {
+            const name = itemMap.get(l.itemCode) || l.itemCode;
+            return `• ${name} (${l.itemCode}) — مخزن ${l.warehouseCode}: <strong>${l.quantity}</strong>`;
+          }).join('<br>');
+
+          const statusOptionsHtml = STATUSES.map(st =>
+            `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st}</option>`
+          ).join('');
+
+          card.innerHTML = `
+            <div class="order-card-top">
+              <div>
+                <strong>${ord.orderCode}</strong>
+                <span class="muted"> • ${ord.movementType} → ${ord.targetEntity || '-'}</span>
+              </div>
+              <span class="${getStatusBadgeClass(ord.status)}">${ord.status}</span>
+            </div>
+            <div class="order-card-lines">${linesHtml}</div>
+            <div class="order-card-actions">
+              <button type="button" class="btn btn-ghost btn-sm load-order-btn" data-code="${ord.orderCode}">فتح / تعديل</button>
+              <select class="status-change-select" data-code="${ord.orderCode}" style="width:auto;padding:5px 8px;font-size:0.78rem;">
+                ${statusOptionsHtml}
+              </select>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      async function saveOrderWithStatus(targetStatus) {
+        state.draft.movementType = $('movementTypeSelect').value;
+        state.draft.targetEntity = norm($('orderTargetEntitySelect').value);
+        const actorCode = norm($('actorSelect').value) || state.settings.actorCode;
+
+        if (isExcludedEntity(state.draft.targetEntity)) {
+          showToast('الجهة المختارة غير مسموحة في هذا التطبيق', 'error');
+          return;
+        }
+
+        if (!actorCode) {
+          showToast('يرجى اختيار القائم بالحركة من إعدادات الربط أولًا', 'error');
+          $('settingsPanel').classList.remove('collapsed');
+          return;
+        }
+
+        if (!state.draft.lines.length) {
+          showToast('أضف صنفًا واحدًا على الأقل قبل الحفظ أو الإرسال', 'error');
+          return;
+        }
+
+        const payload = {
+          action: 'SAVE_ORDER',
+          orderCode: state.draft.orderCode || '',
+          movementType: state.draft.movementType,
+          actorCode: actorCode,
+          targetEntity: state.draft.targetEntity,
+          status: targetStatus,
+          replaceExisting: true,
+          lines: state.draft.lines
+        };
+
+        try {
+          setSyncStatus('جاري حفظ الإذن في Google Sheets...', true);
+          const res = await apiPost(payload);
+          state.draft.orderCode = res.orderCode;
+          state.draft.status = res.orderStatus || targetStatus;
+          renderDraftUI();
+          await syncAllData(false);
+          showToast(`تم حفظ الإذن ${res.orderCode} (${state.draft.status})`, 'success');
+        } catch (err) {
+          setSyncStatus('فشل حفظ الإذن');
+          showToast(err.message || 'حدث خطأ أثناء الحفظ على الخادم', 'error');
+        }
+      }
+
+      async function handleStatusChange(orderCode, newStatus) {
+        try {
+          setSyncStatus('جاري تحديث حالة الإذن...', true);
+          await apiPost({
+            action: 'UPDATE_ORDER_STATUS',
+            orderCode: orderCode,
+            newStatus: newStatus
+          });
+          if (state.draft.orderCode === norm(orderCode)) {
+            state.draft.status = newStatus;
+            renderDraftUI();
+          }
+          await syncAllData(false);
+          showToast(`تم تحديث الحالة إلى "${newStatus}"`, 'success');
+        } catch (err) {
+          setSyncStatus('تعذر تحديث الحالة');
+          showToast(err.message || 'خطأ في تحديث الحالة على الخادم', 'error');
+        }
+      }
+
+      function loadOrderIntoDraft(orderCode) {
+        const grouped = groupOrders(state.data.orders || []);
+        const found = grouped.find(o => o.orderCode === norm(orderCode));
+        if (!found) return;
+
+        state.draft = {
+          orderCode: found.orderCode,
+          movementType: found.movementType || 'صرف',
+          targetEntity: (!isExcludedEntity(found.targetEntity) && found.targetEntity)
+            ? found.targetEntity
+            : (state.settings.defaultEntity || ''),
+          status: found.status || 'مسودة',
+          lines: found.lines.map(l => ({ ...l }))
+        };
+
+        renderDraftUI();
+        $('ordersDrawerBackdrop').classList.add('hidden');
+        showToast(`تم تحميل الإذن ${found.orderCode} للتعديل`, 'info');
+      }
+
+      function resetNewOrder() {
+        state.draft = {
+          orderCode: '',
+          movementType: $('movementTypeSelect').value || 'صرف',
+          targetEntity: state.settings.defaultEntity || norm($('orderTargetEntitySelect').value) || '',
+          status: 'مسودة',
+          lines: []
+        };
+        renderDraftUI();
+      }
+
+      function renderAll() {
+        renderCatalog();
+        renderDraftUI();
+        renderOrdersDrawer();
+      }
+
+
+      let scannerStream = null;
+      let scannerAnimId = null;
+      let scannerActive = false;
+
+      function applyScannedCode(rawCode) {
+        const code = norm(rawCode);
+        if (!code) return;
+        $('barcodeInput').value = code;
+        $('scannerManualInput').value = code;
+        stopBarcodeScanner();
+
+        const found = (state.data.items || []).find(
+          i => norm(i['كود الصنف']).toLowerCase() === code.toLowerCase()
+        );
+        if (found) {
+          openItemModal(found['كود الصنف']);
+          showToast(`تمت مطابقة الصنف: ${found['اسم الصنف'] || code}`, 'success');
+        } else {
+          $('searchInput').value = code;
+          state.appliedSearchQuery = code;
+          renderCatalog();
+          showToast('لم يُعثر على تطابق مباشر بالكود، تم عرض نتائج البحث', 'info');
+        }
+      }
+
+      async function startBarcodeScanner() {
+        $('barcodeScannerBackdrop').classList.remove('hidden');
+        $('scannerManualInput').value = norm($('barcodeInput').value);
+        scannerActive = true;
+
+        const hasCameraApi = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+        const DetectorCtor = window.BarcodeDetector;
+
+        if (!hasCameraApi) {
+          $('scannerStatusText').textContent = 'الكاميرا غير مدعومة في هذا المتصفح — يمكنك إدخال الكود مباشرة';
+          setTimeout(() => $('scannerManualInput').focus(), 60);
+          return;
+        }
+
+        try {
+          $('scannerStatusText').textContent = 'جاري تشغيل الكاميرا...';
+          scannerStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+
+          const videoEl = $('barcodeVideo');
+          videoEl.srcObject = scannerStream;
+          await videoEl.play();
+
+          if (!DetectorCtor) {
+            $('scannerStatusText').textContent = 'الكاميرا نشطة — التقط/أدخل الكود يدويًا أو عبر قارئ الباركود';
+            return;
+          }
+
+          const formats = ['ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'upc_a', 'upc_e', 'itf', 'qr_code'];
+          let detector;
+          try {
+            detector = new DetectorCtor({ formats });
+          } catch (_) {
+            detector = new DetectorCtor();
+          }
+
+          $('scannerStatusText').textContent = 'جاري البحث عن باركود أمام الكاميرا...';
+
+          const scanFrame = async () => {
+            if (!scannerActive) return;
+            if (videoEl.readyState >= 2) {
+              try {
+                const barcodes = await detector.detect(videoEl);
+                if (barcodes && barcodes.length > 0) {
+                  const detectedVal = norm(barcodes[0].rawValue);
+                  if (detectedVal) {
+                    applyScannedCode(detectedVal);
+                    return;
+                  }
+                }
+              } catch (_) {
+                // تجاهل أخطاء الإطار المؤقتة والاستمرار
+              }
+            }
+            scannerAnimId = requestAnimationFrame(scanFrame);
+          };
+
+          scannerAnimId = requestAnimationFrame(scanFrame);
+        } catch (err) {
+          $('scannerStatusText').textContent = 'تعذر الوصول للكاميرا — أدخل الكود يدويًا في الحقل بالأسفل';
+          setTimeout(() => $('scannerManualInput').focus(), 60);
+        }
+      }
+
+      function stopBarcodeScanner() {
+        scannerActive = false;
+        if (scannerAnimId) {
+          cancelAnimationFrame(scannerAnimId);
+          scannerAnimId = null;
+        }
+        if (scannerStream) {
+          scannerStream.getTracks().forEach(t => t.stop());
+          scannerStream = null;
+        }
+        const videoEl = $('barcodeVideo');
+        if (videoEl) {
+          videoEl.srcObject = null;
+        }
+        $('barcodeScannerBackdrop').classList.add('hidden');
+      }
+
+      function bindEvents() {
+
+        $('floatingBarcodeFab').addEventListener('click', startBarcodeScanner);
+        $('closeBarcodeScannerBtn').addEventListener('click', stopBarcodeScanner);
+        $('scannerCancelBtn').addEventListener('click', stopBarcodeScanner);
+        $('barcodeScannerBackdrop').addEventListener('click', (e) => {
+          if (e.target === $('barcodeScannerBackdrop')) stopBarcodeScanner();
+        });
+        $('scannerConfirmCodeBtn').addEventListener('click', () => {
+          applyScannedCode($('scannerManualInput').value);
+        });
+        $('scannerManualInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            applyScannedCode($('scannerManualInput').value);
+          }
+        });
+
+        document.querySelectorAll('.chip-btn[data-layout]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.chip-btn[data-layout]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            $('workspace').className = `workspace layout-${btn.dataset.layout}`;
+          });
+        });
+
+        const resizer = $('splitResizer');
+        let dragging = false;
+        resizer.addEventListener('mousedown', () => { dragging = true; });
+        window.addEventListener('mouseup', () => { dragging = false; });
+        window.addEventListener('mousemove', (e) => {
+          if (!dragging || window.innerWidth <= 900) return;
+          const pct = (e.clientX / window.innerWidth) * 100;
+          if (pct >= 28 && pct <= 75) {
+            document.documentElement.style.setProperty('--left-pane-width', `${pct.toFixed(1)}%`);
+          }
+        });
+
+        $('openSettingsBtn').addEventListener('click', () => {
+          $('settingsPanel').classList.toggle('collapsed');
+        });
+
+        $('saveSettingsBtn').addEventListener('click', () => {
+          state.settings.apiUrl = DEFAULT_API_URL;
+          state.settings.actorCode = norm($('actorSelect').value);
+          const pickedEntity = norm($('defaultEntitySelect').value);
+          state.settings.defaultEntity = isExcludedEntity(pickedEntity) ? '' : pickedEntity;
+          if (!state.draft.orderCode && state.settings.defaultEntity) {
+            state.draft.targetEntity = state.settings.defaultEntity;
+          }
+          persistSettings();
+          $('settingsPanel').classList.add('collapsed');
+          syncAllData(true);
+        });
+
+        $('syncBtn').addEventListener('click', () => syncAllData(true));
+
+        const triggerCatalogSearch = () => {
+          state.appliedSearchQuery = $('searchInput').value || '';
+          renderCatalog();
+        };
+
+        $('runSearchBtn').addEventListener('click', triggerCatalogSearch);
+        $('searchInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            triggerCatalogSearch();
+          }
+        });
+
+        $('clearFiltersBtn').addEventListener('click', () => {
+          $('searchInput').value = '';
+          $('barcodeInput').value = '';
+          state.appliedSearchQuery = '';
+          pickerRegistry.get('category')?.setValue('');
+          pickerRegistry.get('warehouse')?.setValue('');
+          renderCatalog();
+        });
+
+        const matchBarcode = () => {
+          const code = norm($('barcodeInput').value);
+          if (!code) return;
+          const found = (state.data.items || []).find(i => norm(i['كود الصنف']).toLowerCase() === code.toLowerCase());
+          if (found) {
+            openItemModal(found['كود الصنف']);
+          } else {
+            $('searchInput').value = code;
+            state.appliedSearchQuery = code;
+            renderCatalog();
+            showToast('لم يُعثر على تطابق مباشر بالكود، تم البحث نصيًا', 'info');
+          }
+        };
+
+        $('barcodeScanBtn').addEventListener('click', matchBarcode);
+        $('barcodeInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') matchBarcode();
+        });
+
+        $('lineItemSelect').addEventListener('change', updateLineStockHint);
+        $('lineWarehouseSelect').addEventListener('change', updateLineStockHint);
+        $('addLineBtn').addEventListener('click', addCurrentLineToDraft);
+
+        $('orderLinesBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-remove-idx]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.removeIdx);
+          state.draft.lines.splice(idx, 1);
+          renderDraftUI();
+        });
+
+        $('saveDraftBtn').addEventListener('click', () => saveOrderWithStatus('مسودة'));
+        $('submitOrderBtn').addEventListener('click', () => saveOrderWithStatus('قيد المراجعة'));
+        $('newOrderBtn').addEventListener('click', resetNewOrder);
+
+        $('closeItemModalBtn').addEventListener('click', closeItemModal);
+        $('itemModalBackdrop').addEventListener('click', (e) => {
+          if (e.target === $('itemModalBackdrop')) closeItemModal();
+        });
+        $('modalQuickAddBtn').addEventListener('click', () => {
+          if (!state.modalItemCode) return;
+          pickerRegistry.get('lineItem')?.setValue(state.modalItemCode);
+          updateLineStockHint();
+          closeItemModal();
+          addCurrentLineToDraft();
+        });
+
+        $('openOrdersDrawerBtn').addEventListener('click', () => {
+          renderOrdersDrawer();
+          $('ordersDrawerBackdrop').classList.remove('hidden');
+        });
+        $('closeOrdersDrawerBtn').addEventListener('click', () => {
+          $('ordersDrawerBackdrop').classList.add('hidden');
+        });
+        $('ordersDrawerBackdrop').addEventListener('click', (e) => {
+          if (e.target === $('ordersDrawerBackdrop')) {
+            $('ordersDrawerBackdrop').classList.add('hidden');
+          }
+        });
+
+        $('drawerSearchInput').addEventListener('input', renderOrdersDrawer);
+
+        $('ordersListContainer').addEventListener('click', (e) => {
+          const loadBtn = e.target.closest('.load-order-btn');
+          if (loadBtn) {
+            loadOrderIntoDraft(loadBtn.dataset.code);
+          }
+        });
+
+        $('ordersListContainer').addEventListener('change', (e) => {
+          const sel = e.target.closest('.status-change-select');
+          if (sel) {
+            handleStatusChange(sel.dataset.code, sel.value);
+          }
+        });
+      }
+
+      initSearchablePickers();
+            loadSettingsAndCache();
+      populateSelects();
+      bindEvents();
+      renderAll();
+      syncAllData(false);
+    })();
+  </script>
+</body>
+</html>
