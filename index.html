@@ -6,21 +6,34 @@
   <title>إدارة المخزون والأذونات — واجهة مستقلة</title>
   <style>
     :root {
-      --bg: #f4f6fa;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
+      --surface-elevated: #fcfcfd;
       --text: #0f172a;
+      --text-secondary: #334155;
       --muted: #64748b;
       --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+      --border-strong: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: rgba(29, 78, 216, 0.08);
       --secondary: #0f766e;
       --secondary-hover: #115e59;
+      --secondary-soft: rgba(15, 118, 110, 0.09);
       --danger: #dc2626;
-      --warning: #d97706;
+      --danger-soft: #fef2f2;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
       --success: #15803d;
-      --radius: 14px;
-      --shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.14);
+      --success-soft: #ecfdf5;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 12px -4px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 14px 30px -12px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 50px -16px rgba(15, 23, 42, 0.22);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --left-pane-width: 56%;
     }
@@ -32,9 +45,28 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
       line-height: 1.5;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .svg-ico {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .svg-ico-sm {
+      width: 14px;
+      height: 14px;
+    }
+
+    .svg-ico-lg {
+      width: 20px;
+      height: 20px;
     }
 
     .app-shell {
@@ -43,15 +75,16 @@
       flex-direction: column;
     }
 
-    /* الشريط العلوي */
+    /* الشريط العلوي الاحترافي */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      box-shadow: var(--shadow-xs);
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -62,29 +95,46 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
+      min-width: 0;
     }
 
     .brand-badge {
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 8px 11px;
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(145deg, var(--primary), var(--secondary));
+      color: #ffffff;
       border-radius: 10px;
-      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px -6px rgba(29, 78, 216, 0.55);
+      flex-shrink: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
     }
 
     .brand-sub {
-      margin: 0;
-      font-size: 0.78rem;
+      margin: 1px 0 0;
+      font-size: 0.74rem;
       color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--secondary);
+      flex-shrink: 0;
     }
 
     .topbar-actions {
@@ -108,77 +158,93 @@
       background: transparent;
       color: var(--muted);
       padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.15s var(--ease);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.14s var(--ease);
     }
 
     .chip-btn.active {
       background: var(--surface);
       color: var(--primary);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
     }
 
-    .chip-btn:active { transform: scale(0.96); }
+    .chip-btn:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .chip-btn:active { transform: scale(0.97); }
 
     /* الأزرار */
     .btn {
       border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.86rem;
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.16s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+      transition: transform 0.15s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease), border-color 0.18s var(--ease);
     }
 
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
 
     .btn-primary {
       background: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.55);
+      color: #ffffff;
+      box-shadow: 0 3px 10px -4px rgba(29, 78, 216, 0.55);
     }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
     .btn-secondary {
       background: var(--secondary);
-      color: #fff;
+      color: #ffffff;
+      box-shadow: 0 3px 10px -4px rgba(15, 118, 110, 0.45);
     }
     .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
 
     .btn-ghost {
       background: var(--surface);
-      color: var(--text);
+      color: var(--text-secondary);
       border-color: var(--border);
     }
-    .btn-ghost:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
 
     .btn-danger-ghost {
-      background: #fef2f2;
+      background: var(--danger-soft);
       color: var(--danger);
       border-color: #fecaca;
     }
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: #fee2e2;
+    }
 
     .count-pill {
-      background: rgba(37, 99, 235, 0.12);
+      background: var(--primary-soft);
       color: var(--primary);
       padding: 1px 7px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
+      font-weight: 700;
     }
 
     .spin {
-      display: inline-block;
-      animation: spinAnim 0.8s linear infinite;
+      display: inline-flex;
+      animation: spinAnim 0.85s linear infinite;
     }
 
     @keyframes spinAnim {
@@ -192,7 +258,7 @@
       overflow: hidden;
       max-height: 280px;
       opacity: 1;
-      transition: max-height 0.35s var(--ease), opacity 0.25s var(--ease), padding 0.35s var(--ease);
+      transition: max-height 0.32s var(--ease), opacity 0.24s var(--ease), padding 0.32s var(--ease);
       padding: 14px 18px;
     }
 
@@ -218,7 +284,7 @@
     }
 
     .field label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--muted);
     }
@@ -228,28 +294,18 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      border-radius: 10px;
+      border-radius: 9px;
       padding: 8px 11px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       outline: none;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+      transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease);
     }
 
     input:focus, select:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
-    .toggle-inline {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.8rem;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .toggle-inline input { width: auto; }
     .field-actions { gap: 8px; }
 
     /* تقسيم مساحة العمل */
@@ -258,20 +314,19 @@
       display: flex;
       gap: 0;
       padding: 14px 18px 22px;
-      min-height: calc(100vh - 70px);
+      min-height: calc(100vh - 64px);
     }
 
     .pane {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       min-width: 0;
-      animation: fadeUp 0.35s var(--ease) both;
     }
 
     .pane-catalog { width: var(--left-pane-width); }
@@ -288,16 +343,16 @@
 
     .split-resizer::after {
       content: "";
-      width: 4px;
-      height: 44px;
+      width: 3px;
+      height: 40px;
       border-radius: 999px;
-      background: #cbd5e1;
-      transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+      background: var(--border-strong);
+      transition: background 0.18s var(--ease), transform 0.18s var(--ease);
     }
 
     .split-resizer:hover::after {
       background: var(--primary);
-      transform: scaleY(1.15);
+      transform: scaleY(1.18);
     }
 
     .workspace.layout-catalog .pane-catalog { width: 100%; }
@@ -308,27 +363,28 @@
     .workspace.layout-order .pane-catalog,
     .workspace.layout-order .split-resizer { display: none; }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     .pane-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
+      padding-bottom: 4px;
     }
 
-    .pane-header h2 { margin: 0; font-size: 1rem; }
-    .muted { color: var(--muted); font-size: 0.78rem; margin: 2px 0 0; }
+    .pane-header h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .muted { color: var(--muted); font-size: 0.76rem; margin: 2px 0 0; }
 
     .mini-stat {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--primary);
       white-space: nowrap;
@@ -338,7 +394,7 @@
     .filters-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius);
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -383,7 +439,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.22);
+      box-shadow: var(--shadow-md);
       max-height: 220px;
       overflow-y: auto;
       padding: 4px;
@@ -392,7 +448,7 @@
     .searchable-picker-option {
       padding: 7px 10px;
       border-radius: 7px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -403,7 +459,7 @@
 
     .searchable-picker-option:hover,
     .searchable-picker-option.active {
-      background: #eff6ff;
+      background: var(--primary-soft);
       color: var(--primary);
       font-weight: 600;
     }
@@ -415,61 +471,86 @@
       text-align: center;
     }
 
-    /* شبكة الأصناف */
+    /* شبكة وكروت الأصناف الاحترافية */
     .items-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 11px;
       overflow-y: auto;
       max-height: 62vh;
-      padding-left: 2px;
+      padding: 2px 2px 4px 4px;
     }
 
     .item-card {
+      position: relative;
       border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: 12px;
-      padding: 12px;
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-elevated) 100%);
+      border-radius: var(--radius);
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 11px;
       cursor: pointer;
-      transition: transform 0.18s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+      transition: transform 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.2s var(--ease);
     }
 
     .item-card:hover {
       transform: translateY(-2px);
       border-color: #93c5fd;
-      box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.25);
+      box-shadow: var(--shadow-md);
     }
 
     .item-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
     .item-code {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color: var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
+      border: 1px solid rgba(29, 78, 216, 0.14);
       padding: 2px 7px;
       border-radius: 6px;
       white-space: nowrap;
     }
 
-    .item-name {
-      margin: 4px 0 0;
-      font-size: 0.9rem;
-      font-weight: 700;
+    .item-cat {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 115px;
     }
 
-    .item-cat {
-      font-size: 0.74rem;
+    .item-name {
+      margin: 7px 0 3px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .item-desc {
+      margin: 0;
+      font-size: 0.75rem;
       color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 1.1em;
     }
 
     .item-bottom {
@@ -477,27 +558,30 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      border-top: 1px dashed var(--border);
-      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
     }
 
     .stock-badge {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 3px 9px;
-      border-radius: 8px;
-      background: #ecfdf5;
+      border-radius: 7px;
+      background: var(--success-soft);
       color: var(--success);
+      border: 1px solid rgba(21, 128, 61, 0.16);
     }
 
     .stock-badge.low {
-      background: #fffbeb;
+      background: var(--warning-soft);
       color: var(--warning);
+      border-color: rgba(180, 83, 9, 0.18);
     }
 
     .stock-badge.zero {
-      background: #fef2f2;
+      background: var(--danger-soft);
       color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.16);
     }
 
     /* تجهيز الأوردر */
@@ -510,8 +594,8 @@
     .add-line-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: var(--radius);
+      padding: 11px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -525,14 +609,14 @@
     }
 
     .stock-hint {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--secondary);
       font-weight: 600;
     }
 
     .order-lines-wrap {
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius);
       overflow: auto;
       max-height: 36vh;
     }
@@ -540,7 +624,7 @@
     .lines-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
 
     .lines-table th,
@@ -553,7 +637,8 @@
     .lines-table th {
       background: var(--surface-alt);
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      font-weight: 700;
       position: sticky;
       top: 0;
     }
@@ -575,16 +660,17 @@
     .status-tag {
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       white-space: nowrap;
+      border: 1px solid transparent;
     }
 
-    .status-draft { background: #f1f5f9; color: #475569; }
-    .status-pending { background: #fef3c7; color: #b45309; }
-    .status-approved { background: #dcfce7; color: #15803d; }
-    .status-rejected { background: #fee2e2; color: #b91c1c; }
-    .status-cancelled { background: #e2e8f0; color: #334155; }
+    .status-draft { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .status-pending { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .status-approved { background: #ecfdf5; color: #15803d; border-color: #bbf7d0; }
+    .status-rejected { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .status-cancelled { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
 
     /* نافذة تفاصيل الصنف ودرج الأذونات */
     .modal-backdrop,
@@ -592,13 +678,12 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(15, 23, 42, 0.42);
+      background: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      transition: opacity 0.22s var(--ease);
     }
 
     .drawer-backdrop {
@@ -612,21 +697,22 @@
       width: 100%;
       max-width: 480px;
       background: var(--surface);
-      border-radius: 16px;
-      box-shadow: 0 24px 50px -15px rgba(15, 23, 42, 0.3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
       overflow: hidden;
-      animation: popIn 0.24s var(--ease);
+      animation: popIn 0.2s var(--ease);
     }
 
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-header,
     .modal-footer,
     .drawer-header {
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -641,7 +727,7 @@
     }
 
     .modal-body {
-      padding: 16px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -649,20 +735,20 @@
       overflow-y: auto;
     }
 
-    .modal-body h4 { margin: 0; font-size: 0.88rem; }
+    .modal-body h4 { margin: 0; font-size: 0.86rem; font-weight: 700; }
 
     .modal-total-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 11px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
     .modal-total-box strong {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       color: var(--primary);
     }
 
@@ -679,18 +765,28 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
+      background: var(--surface-alt);
     }
 
     .icon-close {
       border: 1px solid var(--border);
       background: var(--surface-alt);
-      color: var(--text);
+      color: var(--text-secondary);
       width: 32px;
       height: 32px;
-      border-radius: 9px;
+      border-radius: 8px;
       cursor: pointer;
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.16s var(--ease), color 0.16s var(--ease);
+    }
+
+    .icon-close:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
     }
 
     .drawer-panel {
@@ -701,11 +797,11 @@
       box-shadow: 12px 0 40px rgba(15, 23, 42, 0.18);
       display: flex;
       flex-direction: column;
-      animation: slideInRight 0.26s var(--ease);
+      animation: slideInRight 0.22s var(--ease);
     }
 
     @keyframes slideInRight {
-      from { transform: translateX(30px); opacity: 0.5; }
+      from { transform: translateX(24px); opacity: 0.6; }
       to { transform: translateX(0); opacity: 1; }
     }
 
@@ -728,7 +824,7 @@
 
     .order-card {
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius);
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -747,8 +843,9 @@
       font-size: 0.78rem;
       color: var(--muted);
       background: var(--surface-alt);
-      padding: 8px;
+      padding: 8px 10px;
       border-radius: 8px;
+      border: 1px solid var(--border);
     }
 
     .order-card-actions {
@@ -772,18 +869,22 @@
 
     .toast {
       background: #0f172a;
-      color: #fff;
+      color: #ffffff;
       padding: 10px 14px;
       border-radius: 10px;
-      font-size: 0.82rem;
-      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.35);
-      animation: fadeUp 0.22s var(--ease);
+      font-size: 0.81rem;
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.2s var(--ease);
     }
 
     .toast.success { border-right: 4px solid #22c55e; }
     .toast.error { border-right: 4px solid #ef4444; }
     .toast.info { border-right: 4px solid #3b82f6; }
 
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* زر ماسح الباركود العائم في الجانب الأيمن السفلي */
     .fab-barcode {
@@ -793,22 +894,22 @@
       z-index: 45;
       border: 0;
       border-radius: 999px;
-      padding: 13px 18px;
+      padding: 12px 17px;
       background: linear-gradient(135deg, var(--primary), var(--secondary));
-      color: #fff;
-      font-size: 0.9rem;
+      color: #ffffff;
+      font-size: 0.86rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.36);
+      box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.34);
       cursor: pointer;
-      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+      transition: transform 0.18s var(--ease), box-shadow 0.2s var(--ease);
     }
 
     .fab-barcode:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 18px 36px -8px rgba(37, 99, 235, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px -8px rgba(29, 78, 216, 0.45);
     }
 
     .fab-barcode:active {
@@ -821,7 +922,7 @@
       aspect-ratio: 4 / 3;
       max-height: 52vh;
       background: #0f172a;
-      border-radius: 12px;
+      border-radius: var(--radius);
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -840,8 +941,8 @@
       width: 72%;
       height: 44%;
       border: 2px solid rgba(56, 189, 248, 0.9);
-      border-radius: 12px;
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
+      border-radius: 10px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.36);
       pointer-events: none;
     }
 
@@ -874,7 +975,7 @@
         align-items: flex-start;
       }
       .pane {
-        max-height: calc(100vh - 96px);
+        max-height: calc(100vh - 92px);
         overflow: hidden;
       }
       .items-grid {
@@ -933,42 +1034,140 @@
       .fab-barcode {
         right: 14px;
         bottom: 14px;
-        padding: 12px 16px;
-        font-size: 0.85rem;
+        padding: 11px 15px;
+        font-size: 0.82rem;
       }
     }
   </style>
 </head>
 <body>
+  <!-- مكتبة أيقونات SVG احترافية موحدة -->
+  <svg id="svgIconDefs" class="hidden" aria-hidden="true" style="display:none;">
+    <symbol id="ico-warehouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5Z"/>
+      <path d="M7 21v-6h10v6"/>
+      <path d="M7 14h10"/>
+    </symbol>
+    <symbol id="ico-columns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="16" rx="2"/>
+      <path d="M12 4v16"/>
+    </symbol>
+    <symbol id="ico-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </symbol>
+    <symbol id="ico-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="8" y="2" width="8" height="4" rx="1"/>
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+      <path d="M8 11h8"/>
+      <path d="M8 16h6"/>
+    </symbol>
+    <symbol id="ico-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/>
+      <path d="M3 3v5h5"/>
+      <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/>
+      <path d="M21 21v-5h-5"/>
+    </symbol>
+    <symbol id="ico-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6h16"/>
+      <path d="M4 12h16"/>
+      <path d="M4 18h16"/>
+      <circle cx="9" cy="6" r="2" fill="currentColor"/>
+      <circle cx="15" cy="12" r="2" fill="currentColor"/>
+      <circle cx="11" cy="18" r="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m21 21-4.35-4.35"/>
+    </symbol>
+    <symbol id="ico-barcode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+      <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+      <path d="M7 8v8"/>
+      <path d="M10.5 8v8"/>
+      <path d="M14 8v8"/>
+      <path d="M17 8v8"/>
+    </symbol>
+    <symbol id="ico-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+      <path d="M3 3v5h5"/>
+    </symbol>
+    <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14"/>
+      <path d="M5 12h14"/>
+    </symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="ico-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m22 2-7 20-4-9-9-4Z"/>
+      <path d="M22 2 11 13"/>
+    </symbol>
+    <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/>
+      <path d="M8 6V4h8v2"/>
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+    </symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/>
+      <path d="m6 6 12 12"/>
+    </symbol>
+    <symbol id="ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+    </symbol>
+  </svg>
+
   <div class="app-shell">
     <!-- الشريط العلوي -->
     <header class="topbar">
       <div class="brand-group">
-        <span class="brand-badge">WMS</span>
+        <span class="brand-badge" aria-hidden="true">
+          <svg class="svg-ico svg-ico-lg"><use href="#ico-warehouse"/></svg>
+        </span>
         <div>
           <h1 class="brand-title">مخزون وأذونات الحركات</h1>
-          <p class="brand-sub" id="syncStatusText">جاري الاتصال بالخادم...</p>
+          <p class="brand-sub">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="syncStatusText">جاري الاتصال بالخادم...</span>
+          </p>
         </div>
       </div>
 
       <div class="topbar-actions">
         <div class="layout-switcher" title="تقسيم مساحة الصفحة">
-          <button type="button" class="chip-btn active" data-layout="split">مزدوج</button>
-          <button type="button" class="chip-btn" data-layout="catalog">المخزون</button>
-          <button type="button" class="chip-btn" data-layout="order">الأوردر</button>
+          <button type="button" class="chip-btn active" data-layout="split">
+            <svg class="svg-ico svg-ico-sm"><use href="#ico-columns"/></svg>
+            <span>مزدوج</span>
+          </button>
+          <button type="button" class="chip-btn" data-layout="catalog">
+            <svg class="svg-ico svg-ico-sm"><use href="#ico-grid"/></svg>
+            <span>المخزون</span>
+          </button>
+          <button type="button" class="chip-btn" data-layout="order">
+            <svg class="svg-ico svg-ico-sm"><use href="#ico-clipboard"/></svg>
+            <span>الأوردر</span>
+          </button>
         </div>
 
         <button type="button" id="openOrdersDrawerBtn" class="btn btn-ghost">
-          الأذونات <span class="count-pill" id="ordersCountBadge">0</span>
+          <svg class="svg-ico svg-ico-sm"><use href="#ico-clipboard"/></svg>
+          <span>الأذونات</span>
+          <span class="count-pill" id="ordersCountBadge">0</span>
         </button>
 
         <button type="button" id="syncBtn" class="btn btn-primary" title="مزامنة البيانات">
-          <span id="syncIcon">↻</span>
+          <span id="syncIcon"><svg class="svg-ico svg-ico-sm"><use href="#ico-sync"/></svg></span>
           <span>مزامنة</span>
         </button>
 
-        <button type="button" id="openSettingsBtn" class="btn btn-ghost" title="ربط رابط Google Apps Script والمستخدم">
-          ⚙ الربط
+        <button type="button" id="openSettingsBtn" class="btn btn-ghost" title="ربط المستخدم والجهة الافتراضية">
+          <svg class="svg-ico svg-ico-sm"><use href="#ico-sliders"/></svg>
+          <span>الإعدادات</span>
         </button>
       </div>
     </header>
@@ -989,7 +1188,10 @@
           </div>
         </div>
         <div class="field field-actions">
-          <button type="button" id="saveSettingsBtn" class="btn btn-primary">حفظ ومزامنة</button>
+          <button type="button" id="saveSettingsBtn" class="btn btn-primary">
+            <svg class="svg-ico svg-ico-sm"><use href="#ico-check"/></svg>
+            <span>حفظ ومزامنة</span>
+          </button>
         </div>
       </div>
     </section>
@@ -1001,7 +1203,7 @@
         <div class="pane-header">
           <div>
             <h2>رصيد الأصناف والمخازن</h2>
-            <p class="muted">يُحسب الرصيد لحظيًا في المتصفح من رصيد أول المدة والحركات</p>
+            <p class="muted">يُحسب الرصيد لحظيًا من رصيد أول المدة والحركات المعتمدة</p>
           </div>
           <span class="mini-stat" id="itemsSummaryStat">0 صنف</span>
         </div>
@@ -1010,11 +1212,17 @@
           <div class="search-row">
             <div class="search-action-row">
               <input type="search" id="searchInput" placeholder="بحث بالاسم، الكود، أو الوصف..." autocomplete="off" />
-              <button type="button" id="runSearchBtn" class="btn btn-primary btn-sm">بحث</button>
+              <button type="button" id="runSearchBtn" class="btn btn-primary btn-sm">
+                <svg class="svg-ico svg-ico-sm"><use href="#ico-search"/></svg>
+                <span>بحث</span>
+              </button>
             </div>
             <div class="barcode-box">
               <input type="text" id="barcodeInput" placeholder="كود الصنف / باركود..." autocomplete="off" />
-              <button type="button" id="barcodeScanBtn" class="btn btn-secondary btn-sm">مطابقة</button>
+              <button type="button" id="barcodeScanBtn" class="btn btn-secondary btn-sm">
+                <svg class="svg-ico svg-ico-sm"><use href="#ico-barcode"/></svg>
+                <span>مطابقة</span>
+              </button>
             </div>
           </div>
 
@@ -1029,7 +1237,10 @@
               <input type="hidden" id="warehouseFilter" value="" />
               <div class="searchable-picker-menu hidden" id="warehouseMenu"></div>
             </div>
-            <button type="button" id="clearFiltersBtn" class="btn btn-ghost btn-sm">إعادة ضبط</button>
+            <button type="button" id="clearFiltersBtn" class="btn btn-ghost btn-sm">
+              <svg class="svg-ico svg-ico-sm"><use href="#ico-reset"/></svg>
+              <span>إعادة ضبط</span>
+            </button>
           </div>
         </div>
 
@@ -1096,7 +1307,10 @@
               <input type="number" id="lineQtyInput" min="0.01" step="any" value="1" />
             </div>
             <div class="field">
-              <button type="button" id="addLineBtn" class="btn btn-secondary">+ إضافة</button>
+              <button type="button" id="addLineBtn" class="btn btn-secondary">
+                <svg class="svg-ico svg-ico-sm"><use href="#ico-plus"/></svg>
+                <span>إضافة</span>
+              </button>
             </div>
           </div>
           <div class="stock-hint" id="selectedLineStockHint">اختر صنفًا ومخزنًا لمعرفة الرصيد المتاح</div>
@@ -1121,9 +1335,18 @@
         </div>
 
         <div class="order-actions">
-          <button type="button" id="saveDraftBtn" class="btn btn-secondary">حفظ كمسودة</button>
-          <button type="button" id="submitOrderBtn" class="btn btn-primary">إرسال (قيد المراجعة)</button>
-          <button type="button" id="newOrderBtn" class="btn btn-ghost">إذن جديد</button>
+          <button type="button" id="saveDraftBtn" class="btn btn-secondary">
+            <svg class="svg-ico svg-ico-sm"><use href="#ico-check"/></svg>
+            <span>حفظ كمسودة</span>
+          </button>
+          <button type="button" id="submitOrderBtn" class="btn btn-primary">
+            <svg class="svg-ico svg-ico-sm"><use href="#ico-send"/></svg>
+            <span>إرسال (قيد المراجعة)</span>
+          </button>
+          <button type="button" id="newOrderBtn" class="btn btn-ghost">
+            <svg class="svg-ico svg-ico-sm"><use href="#ico-plus"/></svg>
+            <span>إذن جديد</span>
+          </button>
         </div>
       </section>
     </main>
@@ -1135,9 +1358,11 @@
       <div class="modal-header">
         <div>
           <h3 id="modalItemName" style="margin:0;font-size:1rem;">اسم الصنف</h3>
-          <p class="muted" id="modalItemMeta">الكود • التصنيف</p>
+          <p class="muted" id="modalItemMeta">الكود | التصنيف</p>
         </div>
-        <button type="button" id="closeItemModalBtn" class="icon-close">✕</button>
+        <button type="button" id="closeItemModalBtn" class="icon-close" aria-label="إغلاق">
+          <svg class="svg-ico"><use href="#ico-close"/></svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="modal-total-box">
@@ -1148,7 +1373,10 @@
         <div id="modalWarehouseBreakdown" class="breakdown-list"></div>
       </div>
       <div class="modal-footer">
-        <button type="button" id="modalQuickAddBtn" class="btn btn-primary">إضافة للأوردر الحالي</button>
+        <button type="button" id="modalQuickAddBtn" class="btn btn-primary">
+          <svg class="svg-ico svg-ico-sm"><use href="#ico-plus"/></svg>
+          <span>إضافة للأوردر الحالي</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1161,7 +1389,9 @@
           <h3 style="margin:0;font-size:1rem;">الأذونات والمسودات</h3>
           <p class="muted">حالة الطلب مرجعية ولا تؤثر على حساب الرصيد</p>
         </div>
-        <button type="button" id="closeOrdersDrawerBtn" class="icon-close">✕</button>
+        <button type="button" id="closeOrdersDrawerBtn" class="icon-close" aria-label="إغلاق">
+          <svg class="svg-ico"><use href="#ico-close"/></svg>
+        </button>
       </div>
 
       <div class="drawer-filters">
@@ -1177,9 +1407,9 @@
     </aside>
   </div>
 
-    <!-- زر ماسح الباركود العائم -->
+  <!-- زر ماسح الباركود العائم -->
   <button type="button" id="floatingBarcodeFab" class="fab-barcode" title="فتح ماسح الباركود بالكاميرا أو إدخال الكود">
-    <span>📷</span>
+    <svg class="svg-ico"><use href="#ico-barcode"/></svg>
     <span>مسح باركود</span>
   </button>
 
@@ -1191,7 +1421,9 @@
           <h3 id="scannerModalTitle" style="margin:0;font-size:1rem;">ماسح الباركود والأكواد</h3>
           <p class="muted" id="scannerStatusText">وجّه الكاميرا نحو الباركود أو أدخل الكود يدويًا</p>
         </div>
-        <button type="button" id="closeBarcodeScannerBtn" class="icon-close">✕</button>
+        <button type="button" id="closeBarcodeScannerBtn" class="icon-close" aria-label="إغلاق">
+          <svg class="svg-ico"><use href="#ico-close"/></svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="scanner-stage">
@@ -1200,7 +1432,10 @@
         </div>
         <div class="scanner-manual-row">
           <input type="text" id="scannerManualInput" placeholder="أدخل كود الصنف أو الباركود هنا..." autocomplete="off" />
-          <button type="button" id="scannerConfirmCodeBtn" class="btn btn-primary btn-sm">مطابقة الكود</button>
+          <button type="button" id="scannerConfirmCodeBtn" class="btn btn-primary btn-sm">
+            <svg class="svg-ico svg-ico-sm"><use href="#ico-check"/></svg>
+            <span>مطابقة الكود</span>
+          </button>
         </div>
       </div>
       <div class="modal-footer">
@@ -1628,11 +1863,13 @@
           hiddenId: 'categoryFilter',
           menuId: 'categoryMenu',
           onSelect: () => {
+            refreshWarehouseFilterOptions();
             renderCatalog();
           },
           onFilterTextChange: (txt) => {
             if (!txt.trim() && $('categoryFilter').value !== '') {
               $('categoryFilter').value = '';
+              refreshWarehouseFilterOptions();
               renderCatalog();
             }
           }
@@ -1691,8 +1928,76 @@
         });
       }
 
+      function getCandidateItemsForWarehouseFilter(matrix) {
+        const q = String(state.appliedSearchQuery || '').trim().toLowerCase();
+        const cat = String($('categoryFilter').value || '').trim();
+        const isInitialUnfilteredView = !q && !cat;
+
+        const baseMatched = (state.data.items || [])
+          .filter(item => {
+            const code = norm(item['كود الصنف']);
+            if (!code) return false;
+            const lCode = code.toLowerCase();
+            const name = String(item['اسم الصنف'] || '').toLowerCase();
+            const desc = String(item['وصف الصنف'] || '').toLowerCase();
+            const itemCat = String(item['التصنيف'] || '').trim();
+
+            if (cat && itemCat !== cat) return false;
+            if (q && !lCode.includes(q) && !name.includes(q) && !desc.includes(q)) return false;
+            return true;
+          })
+          .map(item => {
+            const code = norm(item['كود الصنف']);
+            const info = getItemStockInfo(code, matrix);
+            return { item, code, info, totalQty: info.total };
+          });
+
+        if (isInitialUnfilteredView) {
+          return [...baseMatched].sort((a, b) => b.totalQty - a.totalQty).slice(0, 5);
+        }
+        return baseMatched;
+      }
+
+      function getSmartWarehouseOptions(matrix, currentSelectedWh = '') {
+        const warehouses = getWarehouses();
+        const whNameMap = new Map(warehouses.map(w => [w.code, w.name]));
+        const candidates = getCandidateItemsForWarehouseFilter(matrix);
+        const activeWhCodes = new Set();
+
+        candidates.forEach(entry => {
+          const byWh = entry.info.byWh || {};
+          Object.entries(byWh).forEach(([wCode, qty]) => {
+            if (wCode && num(qty) > 0) {
+              activeWhCodes.add(norm(wCode));
+            }
+          });
+        });
+
+        if (currentSelectedWh && norm(currentSelectedWh)) {
+          activeWhCodes.add(norm(currentSelectedWh));
+        }
+
+        const smartList = [...activeWhCodes].map(code => ({
+          code,
+          name: whNameMap.get(code) || code
+        }));
+
+        return [
+          { value: '', label: 'كل المخازن (إجمالي)' },
+          ...smartList.map(w => ({ value: w.code, label: `${w.name} (${w.code})` }))
+        ];
+      }
+
+      function refreshWarehouseFilterOptions() {
+        const whFilterPicker = pickerRegistry.get('warehouse');
+        if (!whFilterPicker) return;
+        const matrix = computeStockMatrix();
+        const currentWh = norm($('warehouseFilter').value);
+        const whFilterOptions = getSmartWarehouseOptions(matrix, currentWh);
+        whFilterPicker.setOptions(whFilterOptions, currentWh);
+      }
+
       function populateSelects() {
-        // العاملين
         const actorSel = $('actorSelect');
         actorSel.innerHTML = '';
         (state.data.employees || []).forEach(emp => {
@@ -1708,7 +2013,6 @@
           state.settings.actorCode = actorSel.options[0].value;
         }
 
-        // الجهات (باستثناء مورد معتمد INV013 وعميل نقدي INV014)
         const validEntities = getFilteredEntities();
         const entityOptions = validEntities.map(ent => {
           const code = norm(ent['كود الجهة']);
@@ -1736,7 +2040,6 @@
           state.draft.targetEntity = $('orderTargetEntitySelect').value;
         }
 
-        // التصنيفات
         const cats = [...new Set((state.data.items || []).map(i => String(i['التصنيف'] || '').trim()).filter(Boolean))];
         const catOptions = [
           { value: '', label: 'كل التصنيفات' },
@@ -1747,12 +2050,9 @@
           catPicker.setOptions(catOptions, $('categoryFilter').value || '');
         }
 
-        // المخازن
         const warehouses = getWarehouses();
-        const whFilterOptions = [
-          { value: '', label: 'كل المخازن (إجمالي)' },
-          ...warehouses.map(w => ({ value: w.code, label: `${w.name} (${w.code})` }))
-        ];
+        const initMatrix = computeStockMatrix();
+        const whFilterOptions = getSmartWarehouseOptions(initMatrix, $('warehouseFilter').value || '');
         const whFilterPicker = pickerRegistry.get('warehouse');
         if (whFilterPicker) {
           whFilterPicker.setOptions(whFilterOptions, $('warehouseFilter').value || '');
@@ -1764,7 +2064,6 @@
           lineWhPicker.setOptions(lineWhOptions, $('lineWarehouseSelect').value || (lineWhOptions[0]?.value || ''));
         }
 
-        // الأصناف
         const itemOptions = (state.data.items || [])
           .filter(item => Boolean(norm(item['كود الصنف'])))
           .map(item => {
@@ -1776,7 +2075,6 @@
           lineItemPicker.setOptions(itemOptions, $('lineItemSelect').value || (itemOptions[0]?.value || ''));
         }
 
-        // حالات الأذونات في الدرج
         const statusOptions = [
           { value: '', label: 'كل الحالات (5)' },
           ...STATUSES.map(st => ({ value: st, label: st }))
@@ -1859,18 +2157,22 @@
 
           const card = document.createElement('div');
           card.className = 'item-card';
+          const unitText = item['وحدة القياس'] ? ` | الوحدة: ${item['وحدة القياس']}` : '';
           card.innerHTML = `
             <div>
               <div class="item-top">
-                <span class="item-code">#${code}</span>
-                <span class="item-cat">${item['التصنيف'] || 'عام'}</span>
+                <span class="item-code">${code}</span>
+                <span class="item-cat" title="${item['التصنيف'] || 'عام'}">${item['التصنيف'] || 'عام'}</span>
               </div>
               <p class="item-name">${item['اسم الصنف'] || code}</p>
-              <div class="item-cat">${item['وصف الصنف'] || item['وحدة القياس'] || ''}</div>
+              <p class="item-desc">${item['وصف الصنف'] || ('صنف مخزني' + unitText)}</p>
             </div>
             <div class="item-bottom">
               <span class="${badgeClass}">${wh ? 'بالمخزن' : 'الإجمالي'}: ${displayQty}</span>
-              <button type="button" class="btn btn-ghost btn-sm quick-pick-btn">+ أضف</button>
+              <button type="button" class="btn btn-ghost btn-sm quick-pick-btn">
+                <svg class="svg-ico svg-ico-sm"><use href="#ico-plus"/></svg>
+                <span>إضافة</span>
+              </button>
             </div>
           `;
 
@@ -1903,25 +2205,38 @@
         const warehouses = getWarehouses();
 
         $('modalItemName').textContent = item['اسم الصنف'] || code;
-        $('modalItemMeta').textContent = `كود: ${code} • التصنيف: ${item['التصنيف'] || '-'} • الوحدة: ${item['وحدة القياس'] || '-'}`;
+        $('modalItemMeta').textContent = `كود: ${code} | التصنيف: ${item['التصنيف'] || '-'} | الوحدة: ${item['وحدة القياس'] || '-'}`;
         $('modalTotalStock').textContent = info.total;
 
         const listEl = $('modalWarehouseBreakdown');
         listEl.innerHTML = '';
 
-        warehouses.forEach(w => {
-          const qty = num(info.byWh[w.code]);
-          const row = document.createElement('div');
-          row.className = 'breakdown-row';
-          row.innerHTML = `
-            <div>
-              <strong>${w.name}</strong>
-              <div class="muted">${w.code}</div>
-            </div>
-            <strong>${qty}</strong>
-          `;
-          listEl.appendChild(row);
-        });
+        const whNameMap = new Map(warehouses.map(w => [w.code, w.name]));
+        const stockedEntries = Object.entries(info.byWh || {})
+          .map(([wCode, qty]) => ({
+            code: norm(wCode),
+            name: whNameMap.get(norm(wCode)) || norm(wCode),
+            qty: num(qty)
+          }))
+          .filter(entry => entry.code && entry.qty > 0)
+          .sort((a, b) => b.qty - a.qty);
+
+        if (!stockedEntries.length) {
+          listEl.innerHTML = '<p class="muted">لا يوجد رصيد متاح لهذا الصنف في أي مخزن حاليًا.</p>';
+        } else {
+          stockedEntries.forEach(w => {
+            const row = document.createElement('div');
+            row.className = 'breakdown-row';
+            row.innerHTML = `
+              <div>
+                <strong>${w.name}</strong>
+                <div class="muted">${w.code}</div>
+              </div>
+              <strong>${w.qty}</strong>
+            `;
+            listEl.appendChild(row);
+          });
+        }
 
         $('itemModalBackdrop').classList.remove('hidden');
       }
@@ -1973,7 +2288,7 @@
             <td>${whName} <span class="muted">(${line.warehouseCode})</span></td>
             <td><strong>${line.quantity}</strong></td>
             <td>
-              <button type="button" class="btn btn-danger-ghost btn-sm" data-remove-idx="${idx}">حذف</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" data-remove-idx="${idx}"><svg class="svg-ico svg-ico-sm"><use href="#ico-trash"/></svg><span>حذف</span></button>
             </td>
           `;
           tbody.appendChild(tr);
@@ -2080,13 +2395,13 @@
             <div class="order-card-top">
               <div>
                 <strong>${ord.orderCode}</strong>
-                <span class="muted"> • ${ord.movementType} → ${ord.targetEntity || '-'}</span>
+                <span class="muted"> | ${ord.movementType} → ${ord.targetEntity || '-'}</span>
               </div>
               <span class="${getStatusBadgeClass(ord.status)}">${ord.status}</span>
             </div>
             <div class="order-card-lines">${linesHtml}</div>
             <div class="order-card-actions">
-              <button type="button" class="btn btn-ghost btn-sm load-order-btn" data-code="${ord.orderCode}">فتح / تعديل</button>
+              <button type="button" class="btn btn-ghost btn-sm load-order-btn" data-code="${ord.orderCode}"><svg class="svg-ico svg-ico-sm"><use href="#ico-edit"/></svg><span>فتح / تعديل</span></button>
               <select class="status-change-select" data-code="${ord.orderCode}" style="width:auto;padding:5px 8px;font-size:0.78rem;">
                 ${statusOptionsHtml}
               </select>
@@ -2200,7 +2515,6 @@
         renderOrdersDrawer();
       }
 
-
       let scannerStream = null;
       let scannerAnimId = null;
       let scannerActive = false;
@@ -2310,7 +2624,6 @@
       }
 
       function bindEvents() {
-
         $('floatingBarcodeFab').addEventListener('click', startBarcodeScanner);
         $('closeBarcodeScannerBtn').addEventListener('click', stopBarcodeScanner);
         $('scannerCancelBtn').addEventListener('click', stopBarcodeScanner);
@@ -2368,6 +2681,7 @@
 
         const triggerCatalogSearch = () => {
           state.appliedSearchQuery = $('searchInput').value || '';
+          refreshWarehouseFilterOptions();
           renderCatalog();
         };
 
@@ -2385,6 +2699,7 @@
           state.appliedSearchQuery = '';
           pickerRegistry.get('category')?.setValue('');
           pickerRegistry.get('warehouse')?.setValue('');
+          refreshWarehouseFilterOptions();
           renderCatalog();
         });
 
@@ -2466,7 +2781,7 @@
       }
 
       initSearchablePickers();
-            loadSettingsAndCache();
+      loadSettingsAndCache();
       populateSelects();
       bindEvents();
       renderAll();
